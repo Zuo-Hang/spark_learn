@@ -1,0 +1,4 @@
+{"purchase_id":2001,"user_id":1,"amount":50.0,"event_time":"2024-05-04T09:00:00"}
+{"purchase_id":2002,"user_id":2,"amount":220.0,"event_time":"2024-05-04T09:05:00"}
+{"purchase_id":2003,"user_id":3,"amount":90.0,"event_time":"2024-05-04T09:30:00"}
+
