@@ -1,0 +1,4 @@
+user_id,name,age,amount,purchase_date
+user001,Alice,28,120.5,2024-05-01
+user002,Bob,34,85.0,2024-05-01
+user003,Carol,26,200.0,2024-05-02

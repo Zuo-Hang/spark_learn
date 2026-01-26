@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: zookeeper:3.9
+    container_name: hbase-zookeeper
+    hostname: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOO_MY_ID: 1
+      ZOO_SERVERS: server.1=zookeeper:2888:3888;2181
+    networks:
+      - hbase-network
+
+  hbase-master:
+    image: harisekhon/hbase:2.5
+    container_name: hbase-master
+    hostname: hbase-master
+    depends_on:
+      - zookeeper
+    ports:
+      - "16000:16000"
+      - "16010:16010"
+    environment:
+      HBASE_CONF_hbase_rootdir: hdfs://hbase-master:8020/hbase
+      HBASE_CONF_hbase_cluster_distributed: "true"
+      HBASE_CONF_hbase_zookeeper_quorum: zookeeper
+      HBASE_CONF_hbase_zookeeper_property_clientPort: "2181"
+    volumes:
+      - ./src/main/resources:/opt/hbase/data
+      - ./target:/opt/hbase/output
+    networks:
+      - hbase-network
+
+  hbase-regionserver:
+    image: harisekhon/hbase:2.5
+    container_name: hbase-regionserver
+    hostname: hbase-regionserver
+    depends_on:
+      - zookeeper
+      - hbase-master
+    environment:
+      HBASE_CONF_hbase_rootdir: hdfs://hbase-master:8020/hbase
+      HBASE_CONF_hbase_cluster_distributed: "true"
+      HBASE_CONF_hbase_zookeeper_quorum: zookeeper
+      HBASE_CONF_hbase_zookeeper_property_clientPort: "2181"
+    volumes:
+      - ./src/main/resources:/opt/hbase/data
+      - ./target:/opt/hbase/output
+    networks:
+      - hbase-network
+
+networks:
+  hbase-network:
+    driver: bridge

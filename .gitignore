@@ -2,4 +2,25 @@ target/
 .idea/
 .DS_Store
 dependency-reduced-pom.xml
+*.iml
+*.log
 
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Docker volumes
+docker-data/
+
+# Output directories
+**/target/
+**/output/
+**/delta/
+
+# IDE
+.vscode/
+.metals/
+*.swp
+*.swo
+*~

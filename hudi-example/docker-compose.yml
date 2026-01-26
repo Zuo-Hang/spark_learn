@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # Spark 环境（用于 Spark + Hudi 示例）
+  spark-master:
+    image: bitnami/spark:3.5
+    container_name: hudi-spark-master
+    hostname: spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    volumes:
+      - ./src/main/resources:/opt/bitnami/spark/data
+      - ./target:/opt/bitnami/spark/output
+    networks:
+      - hudi-network
+
+  spark-worker:
+    image: bitnami/spark:3.5
+    container_name: hudi-spark-worker
+    hostname: spark-worker
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=2g
+      - SPARK_WORKER_CORES=2
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+    volumes:
+      - ./src/main/resources:/opt/bitnami/spark/data
+      - ./target:/opt/bitnami/spark/output
+    networks:
+      - hudi-network
+
+  # Flink 环境（用于 Flink + Hudi 示例）
+  flink-jobmanager:
+    image: flink:1.18.1-scala_2.12
+    container_name: hudi-flink-jobmanager
+    hostname: jobmanager
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 2
+    volumes:
+      - ./src/main/resources:/opt/flink/data
+      - ./target:/opt/flink/output
+    networks:
+      - hudi-network
+
+  flink-taskmanager:
+    image: flink:1.18.1-scala_2.12
+    container_name: hudi-flink-taskmanager
+    hostname: taskmanager
+    depends_on:
+      - flink-jobmanager
+    command: taskmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 2
+    volumes:
+      - ./src/main/resources:/opt/flink/data
+      - ./target:/opt/flink/output
+    networks:
+      - hudi-network
+
+networks:
+  hudi-network:
+    driver: bridge

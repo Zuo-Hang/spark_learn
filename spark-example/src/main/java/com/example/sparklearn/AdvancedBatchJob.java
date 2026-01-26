@@ -98,4 +98,3 @@ public class AdvancedBatchJob {
         spark.stop();
     }
 }
-

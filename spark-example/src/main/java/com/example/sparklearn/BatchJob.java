@@ -44,4 +44,3 @@ public class BatchJob {
         spark.stop();
     }
 }
-
