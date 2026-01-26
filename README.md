@@ -27,6 +27,16 @@ big_data_demo/
 │   ├── docker-compose.yml
 │   ├── README.md
 │   └── src/
+├── flink-cdc-example/         # Flink CDC模块
+│   ├── pom.xml
+│   ├── docker-compose.yml
+│   ├── README.md
+│   └── src/
+├── datax-example/             # DataX模块
+│   ├── pom.xml
+│   ├── docker-compose.yml
+│   ├── README.md
+│   └── src/
 └── README.md                  # 本文件
 ```
 
@@ -60,6 +70,28 @@ big_data_demo/
   - `SparkHudiBasicOps`: Spark + Hudi 基础操作（写入、Upsert、Delete）
   - `SparkHudiIncrementalQuery`: Spark + Hudi 增量查询和时间旅行
   - `FlinkHudiExample`: Flink SQL 操作 Hudi 表
+
+### Flink CDC 模块
+- **位置**: `flink-cdc-example/`
+- **功能**: Flink CDC (Change Data Capture) 数据同步，生产环境级别配置
+- **包含作业**:
+  - `MySQLCDCExample`: MySQL CDC基础示例（全量+增量同步）
+  - `MySQLCDCToKafka`: MySQL CDC到Kafka实时同步
+  - `MySQLCDCToHudi`: MySQL CDC到Hudi数据湖同步
+  - `PostgreSQLCDCExample`: PostgreSQL CDC示例
+  - `MultiTableCDCExample`: 多表CDC同步和关联处理
+
+### DataX 模块
+- **位置**: `datax-example/`
+- **功能**: DataX 批处理数据同步工具，适合定时批量同步场景
+- **包含配置**:
+  - `mysql-to-hdfs.json`: MySQL到HDFS全量同步
+  - `mysql-to-hbase.json`: MySQL到HBase同步
+  - `mysql-incremental.json`: MySQL增量同步到HDFS
+  - `postgres-to-hdfs.json`: PostgreSQL到HDFS同步
+- **包含代码**:
+  - `DataXJobRunner`: DataX作业运行器
+  - `DataXConfigGenerator`: 动态配置生成器
 
 ## 快速开始
 
@@ -101,6 +133,17 @@ mvn exec:java -Dexec.mainClass=com.example.hbaselearn.BasicOperations
 # Hudi模块
 cd hudi-example
 mvn exec:java -Dexec.mainClass=com.example.hudilearn.SparkHudiBasicOps
+
+# Flink CDC模块
+cd flink-cdc-example
+docker-compose up -d  # 先启动MySQL、PostgreSQL、Kafka等
+mvn exec:java -Dexec.mainClass=com.example.flinkcdc.MySQLCDCExample
+
+# DataX模块
+cd datax-example
+docker-compose up -d  # 启动MySQL、PostgreSQL、HDFS、HBase等
+# 需要先下载DataX完整包，然后运行：
+# python /opt/datax/bin/datax.py /opt/datax/job/mysql-to-hdfs.json
 ```
 
 #### 方式二：使用Docker环境（推荐）
@@ -128,6 +171,14 @@ cd hudi-example
 docker-compose up -d
 # 访问 http://localhost:8080 查看Spark Web UI
 # 访问 http://localhost:8081 查看Flink Web UI
+
+# Flink CDC模块
+cd flink-cdc-example
+docker-compose up -d
+# 访问 http://localhost:8081 查看Flink Web UI
+# MySQL: localhost:3306
+# PostgreSQL: localhost:5432
+# Kafka: localhost:9092
 ```
 
 停止Docker环境：
@@ -149,6 +200,8 @@ docker-compose down
 - Flink: `flink-example/README.md`
 - HBase: `hbase-example/README.md`
 - Hudi: `hudi-example/README.md`
+- Flink CDC: `flink-cdc-example/README.md`
+- DataX: `datax-example/README.md`
 
 ## 添加新模块
 
@@ -169,6 +222,8 @@ docker-compose down
 - **Flink版本**: 1.18.1
 - **HBase版本**: 2.5.8
 - **Hudi版本**: 0.13.1
+- **Flink CDC版本**: 2.4.1
+- **DataX版本**: 最新版本（需从GitHub下载）
 - **容器化**: Docker Compose
 
 ## 下一步建议

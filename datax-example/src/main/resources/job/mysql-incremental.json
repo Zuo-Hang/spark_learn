@@ -1,0 +1,81 @@
+{
+    "job": {
+        "setting": {
+            "speed": {
+                "channel": 3
+            },
+            "errorLimit": {
+                "record": 0,
+                "percentage": 0.02
+            }
+        },
+        "content": [
+            {
+                "reader": {
+                    "name": "mysqlreader",
+                    "parameter": {
+                        "username": "root",
+                        "password": "123456",
+                        "column": [
+                            "id",
+                            "name",
+                            "email",
+                            "age",
+                            "created_at",
+                            "updated_at"
+                        ],
+                        "where": "updated_at >= '${lastSyncTime}'",
+                        "connection": [
+                            {
+                                "table": [
+                                    "users"
+                                ],
+                                "jdbcUrl": [
+                                    "jdbc:mysql://mysql:3306/testdb?useSSL=false&serverTimezone=Asia/Shanghai"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "writer": {
+                    "name": "hdfswriter",
+                    "parameter": {
+                        "defaultFS": "hdfs://namenode:9000",
+                        "fileType": "text",
+                        "path": "/datax/output/users_incremental",
+                        "fileName": "users_inc_${date}",
+                        "column": [
+                            {
+                                "name": "id",
+                                "type": "INT"
+                            },
+                            {
+                                "name": "name",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "email",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "age",
+                                "type": "INT"
+                            },
+                            {
+                                "name": "created_at",
+                                "type": "DATE"
+                            },
+                            {
+                                "name": "updated_at",
+                                "type": "DATE"
+                            }
+                        ],
+                        "writeMode": "append",
+                        "fieldDelimiter": "\t",
+                        "compress": "gzip"
+                    }
+                }
+            }
+        ]
+    }
+}

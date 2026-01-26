@@ -1,0 +1,86 @@
+{
+    "job": {
+        "setting": {
+            "speed": {
+                "channel": 3
+            },
+            "errorLimit": {
+                "record": 0,
+                "percentage": 0.02
+            }
+        },
+        "content": [
+            {
+                "reader": {
+                    "name": "postgresqlreader",
+                    "parameter": {
+                        "username": "postgres",
+                        "password": "postgres",
+                        "column": [
+                            "customer_id",
+                            "customer_name",
+                            "email",
+                            "phone",
+                            "address",
+                            "created_at",
+                            "updated_at"
+                        ],
+                        "splitPk": "customer_id",
+                        "connection": [
+                            {
+                                "table": [
+                                    "customers"
+                                ],
+                                "jdbcUrl": [
+                                    "jdbc:postgresql://postgres:5432/testdb"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "writer": {
+                    "name": "hdfswriter",
+                    "parameter": {
+                        "defaultFS": "hdfs://namenode:9000",
+                        "fileType": "text",
+                        "path": "/datax/output/customers",
+                        "fileName": "customers_${date}",
+                        "column": [
+                            {
+                                "name": "customer_id",
+                                "type": "INT"
+                            },
+                            {
+                                "name": "customer_name",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "email",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "phone",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "address",
+                                "type": "STRING"
+                            },
+                            {
+                                "name": "created_at",
+                                "type": "DATE"
+                            },
+                            {
+                                "name": "updated_at",
+                                "type": "DATE"
+                            }
+                        ],
+                        "writeMode": "truncate",
+                        "fieldDelimiter": "\t",
+                        "compress": "gzip"
+                    }
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,79 @@
+{
+    "job": {
+        "setting": {
+            "speed": {
+                "channel": 3
+            },
+            "errorLimit": {
+                "record": 0,
+                "percentage": 0.02
+            }
+        },
+        "content": [
+            {
+                "reader": {
+                    "name": "mysqlreader",
+                    "parameter": {
+                        "username": "root",
+                        "password": "123456",
+                        "column": [
+                            "id",
+                            "name",
+                            "email",
+                            "age"
+                        ],
+                        "connection": [
+                            {
+                                "table": [
+                                    "users"
+                                ],
+                                "jdbcUrl": [
+                                    "jdbc:mysql://mysql:3306/testdb?useSSL=false&serverTimezone=Asia/Shanghai"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "writer": {
+                    "name": "hbase11xwriter",
+                    "parameter": {
+                        "hbaseConfig": {
+                            "hbase.zookeeper.quorum": "zookeeper:2181"
+                        },
+                        "table": "user_table",
+                        "mode": "normal",
+                        "column": [
+                            {
+                                "name": "id",
+                                "type": "string"
+                            },
+                            {
+                                "name": "info:name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "info:email",
+                                "type": "string"
+                            },
+                            {
+                                "name": "info:age",
+                                "type": "string"
+                            }
+                        ],
+                        "rowkeyColumn": [
+                            {
+                                "index": 0,
+                                "type": "string"
+                            }
+                        ],
+                        "versionColumn": {
+                            "index": -1,
+                            "value": "${date}"
+                        },
+                        "encoding": "UTF-8"
+                    }
+                }
+            }
+        ]
+    }
+}

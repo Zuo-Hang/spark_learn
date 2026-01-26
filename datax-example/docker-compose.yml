@@ -1,0 +1,140 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    image: debezium/example-mysql:2.3
+    container_name: datax-mysql
+    hostname: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+      MYSQL_DATABASE: testdb
+    volumes:
+      - ./src/main/resources/sql/init-mysql.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    networks:
+      - datax-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL数据库
+  postgres:
+    image: debezium/example-postgres:2.3
+    container_name: datax-postgres
+    hostname: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: testdb
+    volumes:
+      - ./src/main/resources/sql/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - datax-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # HDFS NameNode
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: datax-namenode
+    hostname: namenode
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      - CLUSTER_NAME=test
+    volumes:
+      - namenode-data:/hadoop/dfs/name
+      - ./src/main/resources/job:/datax/jobs
+    networks:
+      - datax-network
+
+  # HDFS DataNode
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datax-datanode
+    hostname: datanode
+    ports:
+      - "9864:9864"
+    environment:
+      SERVICE_PRECONDITION: namenode:9870
+    volumes:
+      - datanode-data:/hadoop/dfs/data
+    networks:
+      - datax-network
+    depends_on:
+      - namenode
+
+  # HBase (包含Zookeeper)
+  zookeeper:
+    image: zookeeper:3.9
+    container_name: datax-zookeeper
+    hostname: zookeeper
+    ports:
+      - "2181:2181"
+    networks:
+      - datax-network
+
+  hbase-master:
+    image: harisekhon/hbase:2.5
+    container_name: datax-hbase-master
+    hostname: hbase-master
+    depends_on:
+      - zookeeper
+    ports:
+      - "16000:16000"
+      - "16010:16010"
+    environment:
+      HBASE_CONF_hbase_rootdir: hdfs://namenode:8020/hbase
+      HBASE_CONF_hbase_cluster_distributed: "true"
+      HBASE_CONF_hbase_zookeeper_quorum: zookeeper
+      HBASE_CONF_hbase_zookeeper_property_clientPort: "2181"
+    networks:
+      - datax-network
+
+  # DataX运行环境（包含Python和DataX）
+  datax:
+    image: python:3.9
+    container_name: datax-runner
+    hostname: datax
+    working_dir: /opt/datax
+    volumes:
+      - ./src/main/resources/job:/opt/datax/job
+      - ./target:/opt/datax/output
+      - datax-home:/opt/datax
+    environment:
+      - DATAX_HOME=/opt/datax
+      - PYTHONPATH=/opt/datax
+    networks:
+      - datax-network
+    depends_on:
+      - mysql
+      - postgres
+      - namenode
+      - datanode
+    command: tail -f /dev/null  # 保持容器运行
+    # 注意：实际使用时需要下载DataX完整包到/opt/datax目录
+
+volumes:
+  mysql-data:
+  postgres-data:
+  namenode-data:
+  datanode-data:
+  datax-home:
+
+networks:
+  datax-network:
+    driver: bridge
